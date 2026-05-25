@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>湘大专属XTUerTI人格测试</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF', // 湘大蓝主色调
+                        secondary: '#36CFC9',
+                        accent: '#722ED1',
+                        warm: '#FF7D00',
+                        light: '#F5F7FA',
+                        dark: '#1D2129'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .card-shadow {
+                box-shadow: 0 10px 30px -5px rgba(22, 93, 255, 0.1);
+            }
+            .btn-hover {
+                transition: all 0.3s ease;
+            }
+            .btn-hover:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(22, 93, 255, 0.2);
+            }
+            .option-hover {
+                transition: all 0.2s ease;
+            }
+            .option-hover:hover {
+                background-color: rgba(22, 93, 255, 0.05);
+                border-color: #165DFF;
+            }
+            /* 修复选中样式，固定图标显示，杜绝空白 */
+            .option-selected {
+                @apply border-primary bg-primary/5;
+            }
+            .option-selected .radio-circle {
+                @apply bg-primary border-primary;
+            }
+            .option-selected .check-icon {
+                @apply block;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-50 min-h-screen font-sans text-dark">
+    <!-- 开始页面 -->
+    <div id="start-page" class="min-h-screen flex flex-col items-center justify-center px-4 py-12">
+        <div class="max-w-md w-full bg-white rounded-2xl card-shadow p-8 text-center">
+            <div class="mb-6">
+            <img
+                src="https://ts1.tc.mm.bing.net/th/id/R-C.87b6db51f0f5dd9cf291c1b7e7736164?rik=5aT6KjKU%2bLC5mQ&riu=http%3a%2f%2fi0.qhimg.com%2ft014e909ea06ec6fa3d.jpg&ehk=Ddfde8tJ1HYt%2fY7CpKLwI%2bNJKzwNVAqr5%2fCMV88Z%2fN8%3d&risl=&pid=ImgRaw&r=0" 
+                    alt="湘潭大学校徽" 
+                    class="w-24 h-24 mx-auto mb-4 object-contain"
+                >
+                <h1 class="text-[clamp(1.8rem,5vw,2.5rem)] font-bold text-primary mb-2 text-shadow">湘大XTUerTI人格测试</h1>
+                <p class="text-gray-600">专属湘大人的趣味人格鉴定</p>
+            </div>
+            
+            <div class="mb-8 text-left bg-light rounded-xl p-4">
+                <h3 class="font-semibold mb-2 text-primary">📋 测试说明</h3>
+                <ul class="text-sm text-gray-600 space-y-1">
+                    <li>• 12道单选题，测测你的XTUer属性！</li>
+                    <li>• 无需深度思考，凭第一直觉选择</li>
+                    <li>• 结合MBTI专业+SBTI沙雕风格</li>
+                    <li>• 纯娱乐性质哦~</li>
+                </ul>
+            </div>
+            
+            <button id="start-btn" class="w-full bg-primary text-white py-3 px-6 rounded-xl font-semibold text-lg btn-hover">
+                开始测试 <i class="fa fa-arrow-right ml-2"></i>
+            </button>
+            
+            <p class="mt-6 text-xs text-gray-400">
+                湘潭大学 · 2026
+            </p>
+        </div>
+    </div>
+
+    <!-- 答题页面 -->
+    <div id="quiz-page" class="min-h-screen flex flex-col items-center justify-center px-4 py-12 hidden">
+        <div class="max-w-md w-full bg-white rounded-2xl card-shadow p-8">
+            <!-- 进度条 -->
+            <div class="mb-6">
+                <div class="flex justify-between text-sm text-gray-500 mb-2">
+                    <span id="question-count">第 1 题 / 共 12 题</span>
+                    <span id="progress-percent">8%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div id="progress-bar" class="bg-primary h-2 rounded-full transition-all duration-500" style="width: 8%"></div>
+                </div>
+            </div>
+            
+            <!-- 题目 -->
+            <h2 id="question-text" class="text-xl font-semibold mb-6 text-center"></h2>
+            
+            <!-- 选项 -->
+            <div id="options-container" class="space-y-3 mb-6">
+                <!-- 选项将通过JS动态生成 -->
+            </div>
+            
+            <!-- 上一题/下一题按钮 -->
+            <div class="flex justify-between">
+                <button id="prev-btn" class="px-4 py-2 rounded-lg border border-gray-300 text-gray-600 btn-hover opacity-50 cursor-not-allowed" disabled>
+                    <i class="fa fa-arrow-left mr-1"></i> 上一题
+                </button>
+                <button id="next-btn" class="px-4 py-2 rounded-lg bg-primary text-white btn-hover opacity-50 cursor-not-allowed" disabled>
+                    下一题 <i class="fa fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结果页面 -->
+    <div id="result-page" class="min-h-screen flex flex-col items-center justify-center px-4 py-12 hidden">
+        <div class="max-w-md w-full bg-white rounded-2xl card-shadow p-8 text-center">
+            <div id="result-icon" class="mb-4 text-6xl"></div>
+            <h2 id="result-title" class="text-2xl font-bold mb-2 text-primary"></h2>
+            <p id="result-tag" class="text-gray-500 mb-6"></p>
+            
+            <div class="bg-light rounded-xl p-4 mb-6 text-left">
+                <h3 class="font-semibold mb-2 text-primary">✨ 人格特质</h3>
+                <p id="result-desc" class="text-gray-600 text-sm leading-relaxed"></p>
+            </div>
+            
+            <div class="bg-primary/5 rounded-xl p-4 mb-6">
+                <p id="result-slogan" class="text-primary font-medium italic"></p>
+            </div>
+            
+            <div class="space-y-3">
+                <button id="share-btn" class="w-full bg-secondary text-white py-3 px-6 rounded-xl font-semibold btn-hover">
+                    <i class="fa fa-share-alt mr-2"></i> 分享给湘大同学
+                </button>
+                <button id="restart-btn" class="w-full bg-white text-primary border border-primary py-3 px-6 rounded-xl font-semibold btn-hover">
+                    重新测试
+                </button>
+            </div>
+            
+            <p class="mt-6 text-xs text-gray-400">
+                每一种人格，都是独属于湘大儿的青春模样✨
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // 测试题目数据
+        const questions = [
+            {
+                text: "没课的下午，你的首选安排是？",
+                options: [
+                    { value: "A", text: "奔赴三教/图书馆占座自习，卷绩点、刷竞赛" },
+                    { value: "B", text: "南苑/联建干饭，回宿舍追剧睡觉，彻底摆烂" },
+                    { value: "C", text: "约朋友漫步画眉潭、逛三道拱门、校园散步拍照" },
+                    { value: "D", text: "泡操场打球、跑夜跑，参与社团活动、校园团建" }
+                ]
+            },
+            {
+                text: "早八课前10分钟，你的真实状态是？",
+                options: [
+                    { value: "A", text: "提前15分钟到教室，坐前排预习笔记" },
+                    { value: "B", text: "卡点狂奔冲教学楼，踩点进教室极限操作" },
+                    { value: "C", text: "偶尔请假，在宿舍补觉，随缘上课" },
+                    { value: "D", text: "慢悠悠走路，路上偶遇同学唠嗑，主打不慌不忙" }
+                ]
+            },
+            {
+                text: "干饭时刻！你最执着的湘大干饭习惯是？",
+                options: [
+                    { value: "A", text: "错峰干饭，避开食堂人潮，高效解决立刻回去学习" },
+                    { value: "B", text: "认准固定窗口，南苑米粉、联建菜馆，常年不换口味" },
+                    { value: "C", text: "纠结选择，每个食堂都想逛，主打一个雨露均沾" },
+                    { value: "D", text: "组队干饭，干饭不孤单，边吃边唠校园八卦" }
+                ]
+            },
+            {
+                text: "期末周来临，你的复习模式是？",
+                options: [
+                    { value: "A", text: "提前两周规划，每日定点自习，稳扎稳打备考" },
+                    { value: "B", text: "极限突击，考前三天疯狂背书刷题，临时抱佛脚" },
+                    { value: "C", text: "摆烂随缘，能学多少算多少，相信老师捞人" },
+                    { value: "D", text: "抱团复习，找室友同学互帮互助，划重点答疑" }
+                ]
+            },
+            {
+                text: "周末空闲，你更偏爱哪种校园生活？",
+                options: [
+                    { value: "A", text: "泡图书馆、实验室，打磨作业、准备竞赛考证" },
+                    { value: "B", text: "宅宿舍躺平，刷手机、追剧、补觉，拒绝出门" },
+                    { value: "C", text: "打卡湘大周边、湘江边散步，探索校园小众角落" },
+                    { value: "D", text: "参加社团活动、志愿活动、班级团建，充实社交" }
+                ]
+            },
+            {
+                text: "面对小组作业/班级任务，你的态度是？",
+                options: [
+                    { value: "A", text: "主动牵头统筹，包揽核心工作，追求完美完成" },
+                    { value: "B", text: "分工合作，完成自己的部分即可，不多揽事" },
+                    { value: "C", text: "随缘摸鱼，队友带动就做，不主动不内卷" },
+                    { value: "D", text: "擅长沟通协调，活跃气氛，对接所有人的进度" }
+                ]
+            },
+            {
+                text: "路过画眉潭、三道拱门，你的第一反应？",
+                options: [
+                    { value: "A", text: "无感路过，一心奔赴学习/干饭，目标明确" },
+                    { value: "B", text: "驻足欣赏，感叹湘大风景，随手拍照记录美好" },
+                    { value: "C", text: "打卡怀旧，每次路过都感慨校园时光温柔" },
+                    { value: "D", text: "喊上朋友一起拍照，主打氛围感出片" }
+                ]
+            },
+            {
+                text: "上课听不懂、作业写不完，你的心态是？",
+                options: [
+                    { value: "A", text: "焦虑复盘，立刻查资料、问老师同学，查漏补缺" },
+                    { value: "B", text: "短暂emo，转头摆烂，明天再解决所有问题" },
+                    { value: "C", text: "心态超稳，船到桥头自然直，顺其自然就好" },
+                    { value: "D", text: "吐槽发泄，和室友唠嗑吐槽，释放压力后继续" }
+                ]
+            },
+            {
+                text: "通勤首选！你在校园的出行方式？",
+                options: [
+                    { value: "A", text: "快步快走，高效通勤，绝不浪费一分钟时间" },
+                    { value: "B", text: "慢悠悠步行，边走边看校园风景，松弛度日" },
+                    { value: "C", text: "蹭同学电动车，主打一个省心省力摆烂" },
+                    { value: "D", text: "校园代步车、共享单车，灵活穿梭全校" }
+                ]
+            },
+            {
+                text: "收到班级通知、作业截止提醒，你会？",
+                options: [
+                    { value: "A", text: "立刻查看、马上完成，绝不拖延积压任务" },
+                    { value: "B", text: "收藏置顶，记在备忘录，临近截止再做" },
+                    { value: "C", text: "经常忽略，被提醒后才匆忙补做" },
+                    { value: "D", text: "转发室友，互相提醒，一起完成任务" }
+                ]
+            },
+            {
+                text: "课余碎片化时间，你用来做什么？",
+                options: [
+                    { value: "A", text: "背单词、刷题库、看专业资料，利用每分每秒提升" },
+                    { value: "B", text: "刷短视频、逛社交平台，彻底放空摸鱼" },
+                    { value: "C", text: "发呆放空、听歌休息，治愈自己的疲惫" },
+                    { value: "D", text: "和同学闲聊、互动，维系校园社交" }
+                ]
+            },
+            {
+                text: "你心中的湘大生活主旋律是？",
+                options: [
+                    { value: "A", text: "全力以赴，卷绩点、卷竞赛、卷成长，稳步逆袭" },
+                    { value: "B", text: "平安顺遂，不卷不躺，佛系度日，开心最重要" },
+                    { value: "C", text: "浪漫自由，享受校园烟火，珍惜湘大温柔时光" },
+                    { value: "D", text: "热烈鲜活，结交好友、体验生活，不负青春" }
+                ]
+            }
+        ];
+
+        // 测试结果数据
+        const results = {
+            "A": {
+                icon: "📚",
+                title: "湘大卷王·实干星辰型",
+                tag: "湘大自律天花板 | 绩点守护者 | 未来逆袭玩家",
+                desc: "继承J人极致规划感+踏实不内耗特质，是校园里最清醒的实干家。早八从不缺席，图书馆常驻，期末周稳如泰山，不搞无效焦虑，只做有效努力。深耕课堂、竞赛、学业，把湘大的每一寸时光都用来提升自己。看似高冷内卷，实则通透清醒，深知在湘大沉淀、稳步成长，就是最好的青春答卷。",
+                slogan: "三道拱门深似海，博学笃行自生光。"
+            },
+            "B": {
+                icon: "😴",
+                title: "湘大躺客·佛系安然型",
+                tag: "校园摆烂天花板 | 情绪稳定大师 | 湘大松弛达人",
+                desc: "对应治愈沙雕属性+佛系低内耗人格，是湘大最幸福的一群人。不卷绩点、不随大流，拒绝精神内耗，主打一个随心所欲、平安喜乐。干饭准时、睡觉踏实、上课随缘，不焦虑未来、不纠结得失。在快节奏的校园里，守住自己的慢节奏，吃透湘大烟火气，活得松弛又自在。",
+                slogan: " 画眉潭畔枕书眠，任他檐外几风烟。"
+            },
+            "C": {
+                icon: "🌙",
+                title: "湘大诗客·风月治愈型",
+                tag: "画眉潭浪漫收藏家 | 校园氛围感王者 | 温柔文艺湘大人",
+                desc: "专属湘大的浪漫型人格，自带温柔滤镜。别人赶路赶学业，你赏风赏景赏青春。偏爱画眉潭的晚风、三道拱门的日落、校园的一草一木，心思细腻、温柔通透。不热衷内卷竞争，更在意生活的质感，擅长在忙碌的学业里寻找温柔与治愈，是湘大校园里最温柔的青春底色。",
+                slogan: "赊取潭心一片月，兑成诗意慢调羹。"
+            },
+            "D": {
+                icon: "☀️",
+                title: "湘大乐天·烟火社交型",
+                tag: "校园社交小太阳 | 干饭搭子天花板 | 氛围感活跃达人",
+                desc: "复刻E人开朗属性+鲜活沙雕风格，性格热烈、人缘超好。走遍湘大各个角落，有固定的干饭搭子、学习搭子、玩耍搭子。热爱社团、热爱群居、热爱校园烟火，不孤僻、不冷漠，用热情盘活自己的大学生活，是班级、宿舍里的开心果，永远鲜活热烈、元气满满。",
+                slogan: "聚似烟火散成星，同行处处是春声。"
+            },
+            "AB": {
+                icon: "⚖️",
+                title: "卷躺自由·通透人间型",
+                tag: "可卷可躺 | 收放自如 | 人间清醒湘大人",
+                desc: "最稀缺的平衡型人格！该卷的时候全力冲刺，学业、任务绝不敷衍；该躺的时候彻底放松，拒绝自我消耗。深谙劳逸结合，看透校园内卷套路，不盲目跟风、不消极摆烂，把湘大生活过得张弛有度。",
+                slogan: "卷时追月书窗下，躺即披云卧酒家。"
+            },
+            "AC": {
+                icon: "🌸",
+                title: "温柔进取·治愈成长型",
+                tag: "心怀浪漫 | 步履不停 | 温柔且有力量",
+                desc: "一边奔赴学业前路，一边收藏校园温柔。努力内卷但不功利，热爱浪漫但不颓废。在背书刷题的间隙看画眉潭日落，在奔赴未来的路上善待生活，是最温柔的实力派。",
+                slogan: "身负诗囊行远道，足踏山河步步矫。"
+            },
+            "AD": {
+                icon: "🔥",
+                title: "热血实干·鲜活少年型",
+                tag: "全力以赴 | 热烈鲜活 | 青春顶配",
+                desc: "既能独处深耕学业，也能合群热爱生活。自律上进、擅长成长，也擅长社交热爱，不呆板、不慵懒，把大学生活过得充实热烈，不负湘大栽培，不负年少时光。",
+                slogan: "借得湘大三更火，燃作青春万里霞。"
+            },
+            "ALL": {
+                icon: "🌟",
+                title: "百变湘大·全能玩家型",
+                tag: "适配所有状态 | 玩转整个校园 | 万能湘大儿",
+                desc: "XDTI终极稀有人格！可卷可躺、可静可动、可浪漫可实干。适配所有校园场景，既能泡图书馆深耕学业，也能逛校园享受生活，情绪稳定、性格多元，完美适配湘大所有生活节奏，独一无二的全能湘大人！",
+                slogan: "千江映月皆是我，湘大无界任描摹。"
+            }
+        };
+
+        // 全局变量
+        let currentQuestion = 0;
+        let answers = {};
+        let scores = { A: 0, B: 0, C: 0, D: 0 };
+
+        // DOM元素
+        const startPage = document.getElementById('start-page');
+        const quizPage = document.getElementById('quiz-page');
+        const resultPage = document.getElementById('result-page');
+        const startBtn = document.getElementById('start-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const questionCount = document.getElementById('question-count');
+        const progressBar = document.getElementById('progress-bar');
+        const progressPercent = document.getElementById('progress-percent');
+        const resultIcon = document.getElementById('result-icon');
+        const resultTitle = document.getElementById('result-title');
+        const resultTag = document.getElementById('result-tag');
+        const resultDesc = document.getElementById('result-desc');
+        const resultSlogan = document.getElementById('result-slogan');
+        const shareBtn = document.getElementById('share-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        // 开始测试
+        startBtn.addEventListener('click', () => {
+            startPage.classList.add('hidden');
+            quizPage.classList.remove('hidden');
+            loadQuestion(currentQuestion);
+        });
+
+        // 加载题目（修复空白核心：固定DOM结构，仅操作类名）
+        function loadQuestion(index) {
+            const question = questions[index];
+            questionText.textContent = question.text;
+            questionCount.textContent = `第 ${index + 1} 题 / 共 ${questions.length} 题`;
+            
+            // 更新进度条
+            const progress = ((index + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressPercent.textContent = `${Math.round(progress)}%`;
+            
+            // 清空选项
+            optionsContainer.innerHTML = '';
+            
+            // 生成选项（固定结构，杜绝innerHTML重绘空白）
+            question.options.forEach((option, optIndex) => {
+                const optionElement = document.createElement('div');
+                // 基础样式 + 回显已选中状态
+                const isSelected = answers[index] === option.value;
+                optionElement.className = `border border-gray-200 rounded-lg p-4 cursor-pointer option-hover ${isSelected ? 'option-selected' : ''}`;
+                optionElement.dataset.value = option.value;
+                
+                optionElement.innerHTML = `
+                    <div class="flex items-center">
+                        <div class="radio-circle w-6 h-6 rounded-full border border-gray-300 flex items-center justify-center mr-3">
+                            <i class="fa fa-check text-white text-xs check-icon hidden"></i>
+                        </div>
+                        <span>${option.text}</span>
+                    </div>
+                `;
+                
+                // 点击事件（纯类名操作，无DOM重写）
+                optionElement.addEventListener('click', () => selectOption(index, optIndex, option.value));
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // 按钮状态
+            prevBtn.disabled = index === 0;
+            prevBtn.classList.toggle('opacity-50', index === 0);
+            prevBtn.classList.toggle('cursor-not-allowed', index === 0);
+            
+            nextBtn.disabled = !answers[index];
+            nextBtn.classList.toggle('opacity-50', !answers[index]);
+            nextBtn.classList.toggle('cursor-not-allowed', !answers[index]);
+            
+            nextBtn.innerHTML = index === questions.length - 1 
+                ? '查看结果 <i class="fa fa-check ml-1"></i>' 
+                : '下一题 <i class="fa fa-arrow-right ml-1"></i>';
+        }
+
+        // 修复：纯CSS类名控制选中，无innerHTML、无空白
+        function selectOption(questionIndex, optIndex, value) {
+            // 清除所有选项的选中样式
+            document.querySelectorAll('#options-container > div').forEach(el => {
+                el.classList.remove('option-selected');
+            });
+            
+            // 给当前选项添加选中样式
+            const allOptions = document.querySelectorAll('#options-container > div');
+            allOptions[optIndex].classList.add('option-selected');
+            
+            // 保存答案
+            answers[questionIndex] = value;
+            
+            // 启用下一题按钮
+            nextBtn.disabled = false;
+            nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        // 上一题
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion(currentQuestion);
+            }
+        });
+
+        // 下一题
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                loadQuestion(currentQuestion);
+            } else {
+                calculateScore();
+                showResult();
+            }
+        });
+
+        // 计算得分
+        function calculateScore() {
+            scores = { A: 0, B: 0, C: 0, D: 0 };
+            for (let i = 0; i < questions.length; i++) {
+                const answer = answers[i];
+                if (answer) scores[answer]++;
+            }
+        }
+
+        // 显示结果
+        function showResult() {
+            quizPage.classList.add('hidden');
+            resultPage.classList.remove('hidden');
+            
+            const maxScore = Math.max(scores.A, scores.B, scores.C, scores.D);
+            const topOptions = Object.keys(scores).filter(key => scores[key] === maxScore);
+            
+            let resultType = topOptions.length === 1 ? topOptions[0] 
+                          : topOptions.length === 2 ? topOptions.sort().join('') 
+                          : 'ALL';
+            
+            const result = results[resultType] || results['ALL'];
+            
+            resultIcon.textContent = result.icon;
+            resultTitle.textContent = result.title;
+            resultTag.textContent = result.tag;
+            resultDesc.textContent = result.desc;
+            resultSlogan.textContent = `"${result.slogan}"`;
+        }
+
+        // 分享功能
+        shareBtn.addEventListener('click', () => {
+            const resultText = `我在湘大XDTI人格测试中测出了【${resultTitle.textContent}】！\n${resultTag.textContent}\n"${resultSlogan.textContent}"\n\n快来测测你的专属湘大人格吧！`;
+            navigator.clipboard.writeText(resultText)
+                .then(() => alert('结果已复制到剪贴板，快去分享给湘大同学吧！'))
+                .catch(() => alert('复制失败，请手动复制分享'));
+        });
+
+        // 重新测试
+        restartBtn.addEventListener('click', () => {
+            currentQuestion = 0;
+            answers = {};
+            scores = { A: 0, B: 0, C: 0, D: 0 };
+            resultPage.classList.add('hidden');
+            startPage.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
